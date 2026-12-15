@@ -2,9 +2,9 @@ import {
   defineEdge,
   defineGraph,
   defineNode,
-  defineNodeIndex,
   searchable,
 } from "@nicia-ai/typegraph";
+import { defineNodeIndex } from "@nicia-ai/typegraph/indexes";
 import { z } from "zod";
 
 import {

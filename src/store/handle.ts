@@ -1,8 +1,8 @@
+import type { AnySqliteDatabase } from "@nicia-ai/typegraph/adapters/drizzle/sqlite";
 import type {
   AdapterStore,
   AdapterTransactionContext,
-} from "@nicia-ai/typegraph";
-import type { AnySqliteDatabase } from "@nicia-ai/typegraph/adapters/drizzle/sqlite";
+} from "@nicia-ai/typegraph/store";
 
 import type { CanonicalGraph } from "../graph";
 

@@ -29,9 +29,4 @@ allowBuilds:
   unrs-resolver: true
 
 minimumReleaseAgeExclude:
-  - "@nicia-ai/typegraph@0.66.0 || 0.68.1 || 0.70.0"
-  - "@vitejs/plugin-react@6.1.1"
-  - globals@17.12.0
-  - "@cloudflare/workers-utils@0.56.0"
-  - miniflare@5.20261119.0-beta
-  - wrangler@4.166.0
+  - "@nicia-ai/typegraph@0.70.0"
