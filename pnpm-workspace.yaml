@@ -27,6 +27,3 @@ allowBuilds:
   # Transitive via eslint-import-resolver-typescript / eslint-plugin-import-x;
   # ships a native resolver binary lint actually uses.
   unrs-resolver: true
-
-minimumReleaseAgeExclude:
-  - "@nicia-ai/typegraph@0.70.0"

@@ -315,5 +315,66 @@ have. Run them by hand against a suspect database; do not wire them into
   preparation, and printable `base@V` tokens change. Corpus does not use
   these APIs or persist their tokens. `nanoid` 6 requires Node 22, matching
   TypeGraph's existing engine requirement. No application API change.
-  `typegraph-prev` stays at 0.66.0: that is the release on `main`, so the
-  keeper still tests the hop this branch ships.
+  `typegraph-prev` stayed at 0.66.0 for that bump: it was the release on
+  `main`, so the keeper tested the hop being shipped. (Superseded: it now
+  points at 0.70.0, see 0.76.)
+- **0.71 / 0.71.1** — `identity.classes()` and `identity.explainSame()`;
+  historical identity reads now exclude kinds absent from the current
+  graph; the `IdentityReadSurface` / `IdentitySurface` aliases became
+  `IdentityReadFacade` / `IdentityFacade`. Corpus uses no operational
+  identity, so nothing applies. 0.71.1 is a SQLite performance fix for
+  `identity.classes()` only.
+- **0.72** — table-backed PostgreSQL working copies, bounded candidate
+  merge planning on revision-tracked graphs, and bulk-create ID collisions
+  reported as `ValidationError` / `ENTITY_ALREADY_EXISTS_CODE`. All
+  PostgreSQL or merge surface; Corpus is DO SQLite with no merge path. No
+  `bulkCreate` caller depends on the collision error class. Inert.
+- **0.73 / 0.73.1 / 0.73.2** — PostgreSQL working-copy lifecycle, plus
+  `listGraphIds` / `inspectGraphStorage`. Inert for Corpus (one graph per
+  DO). 0.73.1 fixes `updateWhere()` / `compareAndSet()` resetting omitted
+  defaulted properties; Corpus calls neither (OCC stays the version-node
+  unique), so there are no rows to audit. 0.73.2 is a merge-provenance
+  sidecar fix.
+- **0.74** — base schema 8 (recorded-anchor log, store-operation evidence,
+  historical adjacency indexes), a mutation builder for merge plans,
+  recorded-time adjacency, `resolveRecordedInstant`, and atomic caller-key
+  outcomes on ordinary store mutations. `subgraph` roots became
+  `{ kind, id }` and node kinds may not contain U+001F; Corpus calls no
+  `subgraph()` and its kinds are plain names. `ensureStore()` adopts the
+  new base schema at boot, same as 0.69's v4. None of the new write APIs
+  is adopted: the DO's `write()` already owns atomicity and idempotence.
+- **0.75** — the large one. Base schema 8 → 9 (identity-transition tables,
+  a nullable `anchor_retention` column), **one-way** (0.74 and earlier
+  refuse a database stamped 9). Adopted implicitly by `ensureStore()`;
+  `test/graph-schema-upgrade.test.ts` covers the 0.70 → 0.76 hop. Also:
+  ontology composition (`partOf` / `hasPart` with `via`), structural
+  `subClassOf` checks, supertype queries returning subtype rows by default
+  (`expansion`), `orderBy` system fields renamed (`meta.createdAt`),
+  case-sensitive `like()` on SQLite, and a package root narrowed from 911
+  names to 86 with five new entrypoints (`/store`, `/query`, `/errors`,
+  `/identity`, `/maintenance`) and no aliases. Corpus declares no ontology
+  relations, calls no `like()` or graph `orderBy`, and its zod is already
+  4.6 (peer is now `^4.5.0`), so only the import moves apply (see 0.76).
+  Optional: new stores skip the redundant `typegraph_nodes_kind_idx` /
+  `typegraph_edges_kind_idx`; existing DOs keep them and Corpus does not
+  drop them. Rollback past this release is not possible for a DO that has
+  booted on it.
+- **0.76** — `tx.assertUnchangedSince()` read-set fence,
+  `provenance.assertHolds()`, `bulkHardDelete(ids)`, `$meta` predicates,
+  canonical-date checks, and `accessMode: "read_only"` transactions now
+  refuse writes on SQLite. Corpus stores no `z.date()` properties, opens
+  no read-only transactions and builds no fragments, so the date,
+  access-mode and fragment notes are inert. `bulkHardDelete` is the
+  set-wise form of the per-node `hardDelete` loops in `VersionRepo`
+  and `FolderRepo`; those loops were kept on purpose (see `AGENTS.md`),
+  and swapping them is a follow-up that needs its own statement-count
+  keeper, not part of this bump. Not adopted here.
+  **Export move.** The 0.75 root narrowing reaches Corpus in two places:
+  `defineNodeIndex` now comes from `@nicia-ai/typegraph/indexes`
+  (`src/graph.ts`), and `AdapterStore` / `AdapterTransactionContext` come
+  from `@nicia-ai/typegraph/store` (`src/store/handle.ts`). The machine-
+  readable map is `etc/root-export-moves.json` in the package.
+  **`typegraph-prev`** now points at `npm:@nicia-ai/typegraph@0.70.0`, the
+  release on `main`, so `test/graph-schema-upgrade.test.ts` exercises the
+  0.70 → 0.76 hop this branch ships (it spans the base-schema bumps in
+  0.74 and 0.75).

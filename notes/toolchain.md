@@ -44,6 +44,36 @@ Revisit when typescript-eslint ships TS 7 support, so the whole toolchain
 moves at once — that is also the release that could actually move the
 lint ceiling.
 
+## Held-back upgrades (2026-12-15 bump)
+
+`pnpm up --latest` is the entry point for a dependency bump. The
+2026-12-15 pass moved everything it could and held these back. Each was
+tried, not assumed; nobody should re-try them without a change in the
+facts below.
+
+- **vitest 5 — not adopted.** With the Cloudflare vitest pool, the run
+  crashes as soon as a second isolated worker starts: workerd closes a
+  WebSocket with code 1009, "Message is too large". Reproduced across
+  several `@cloudflare/vitest-pool-workers` and vite versions. It does
+  not happen with `--no-isolate`, but that was not adopted as the
+  configuration. Root cause not found.
+  Stay on vitest 4 until a pool release changes this.
+- **`@cloudflare/vite-plugin` 2 — not adopted.** It needs the project to
+  move from `wrangler.jsonc` to `cloudflare.config.ts`. That is a
+  config migration (and `wrangler types`, the DO migration checks and the
+  deploy path all read `wrangler.jsonc`), not a version bump. Stay on 1.x
+  until that migration is scheduled on its own.
+- **`@tanstack/react-start` 1.170 and its router pair — not adopted.**
+  The release needs a vitest 5 API and fails to start under vitest 4, so
+  it is blocked by the vitest hold above. `react-router` is held with it
+  so the pair stays on one line.
+- **TypeScript 7 — still blocked.** The section above stands:
+  typescript-eslint has no TS 7 support, so `pnpm lint` cannot run. No
+  facts have changed; TypeScript stays on 6.
+
+Revisit the first three together: they are linked through the vitest
+hold.
+
 ## Dependency updates
 
 `pnpm` (v11) enforces a minimum release age; fresh releases are held back
